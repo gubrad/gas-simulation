@@ -1,0 +1,7 @@
+*.o
+program
+*.gif
+frames.bin
+program_serial
+program_omp
+program_mpi
