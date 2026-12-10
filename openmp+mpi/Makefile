@@ -1,62 +1,68 @@
 CC      = mpicc
-CFLAGS  = -g -std=c99 -pedantic -Wall -fopenmp
+CFLAGS  = -O2 -g -std=c99 -pedantic -Wall -fopenmp
 LDFLAGS = -fopenmp
 LDLIBS  = -lm
 
 
-N         = 4000
+N         = 1000
 STEPS     = 2000
 HIST_SIZE = 512
 HIST_STEP = 10
 ARGS      = $(strip $(N)) $(strip $(STEPS)) $(strip $(HIST_SIZE)) $(strip $(HIST_STEP))
 
-PROCS   = 3
-THREADS = 12
+PROCS   = 4
+THREADS = 4
 
 MPI_OPTIONS = --bind-to none -x OMP_NUM_THREADS=$(strip $(THREADS)) --host localhost:$(strip $(PROCS)) -np $(strip $(PROCS))
 
-PROGRAMS = program_serial program_omp program_mpi
+SRC = src
+BIN = bin
+
+PROGRAMS = $(BIN)/program_serial $(BIN)/program_omp $(BIN)/program_mpi
 
 FRAMES = frames.bin
 
-.PHONY: all run run-serial run-omp run-mpi clean
+.PHONY: all run run-serial run-omp run-mpi gif clean
 
 all: $(PROGRAMS)
 
-program_serial: program_serial.o particles.o
+$(BIN):
+	mkdir -p $(BIN)
+
+$(BIN)/program_serial: $(BIN)/program_serial.o $(BIN)/particles.o
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-program_omp: program_omp.o particles.o
+$(BIN)/program_omp: $(BIN)/program_omp.o $(BIN)/particles.o
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-program_mpi: program_mpi.o particles.o
+$(BIN)/program_mpi: $(BIN)/program_mpi.o $(BIN)/particles.o
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-particles.o: particles.c particles.h
+$(BIN)/particles.o: $(SRC)/particles.c $(SRC)/particles.h | $(BIN)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-program_serial.o: program_serial.c particles.h
+$(BIN)/program_serial.o: $(SRC)/program_serial.c $(SRC)/particles.h | $(BIN)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-program_omp.o: program_omp.c particles.h
+$(BIN)/program_omp.o: $(SRC)/program_omp.c $(SRC)/particles.h | $(BIN)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-program_mpi.o: program_mpi.c particles.h
+$(BIN)/program_mpi.o: $(SRC)/program_mpi.c $(SRC)/particles.h | $(BIN)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-run-serial: program_serial
-	./program_serial $(ARGS)
+run-serial: $(BIN)/program_serial
+	./$(BIN)/program_serial $(ARGS)
 
-run-omp: program_omp
-	OMP_NUM_THREADS=$(strip $(THREADS)) ./program_omp $(ARGS)
+run-omp: $(BIN)/program_omp
+	OMP_NUM_THREADS=$(strip $(THREADS)) ./$(BIN)/program_omp $(ARGS)
 
-run-mpi: program_mpi
-	mpirun $(MPI_OPTIONS) ./program_mpi $(ARGS)
+run-mpi: $(BIN)/program_mpi
+	mpirun $(MPI_OPTIONS) ./$(BIN)/program_mpi $(ARGS)
 
 run: run-mpi
 
 gif: $(FRAMES)
-	python3 hist_gif.py
+	python3 tools/hist_gif.py
 
 clean:
-	rm -f *.o $(PROGRAMS)
+	rm -f $(BIN)/*.o $(PROGRAMS)

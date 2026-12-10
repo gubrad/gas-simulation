@@ -1,7 +1,8 @@
+bin/
 *.o
-program
 *.gif
 frames.bin
-program_serial
-program_omp
-program_mpi
+doc/*.aux
+doc/*.log
+doc/*.out
+results/

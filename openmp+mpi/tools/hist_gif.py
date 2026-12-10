@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Make a GIF from the binary histogram frames written by program.c.
+Make a GIF from the binary histogram frames written by the simulation programs.
 
 File format (all values unsigned 32-bit ints):
   header: 1 value  = histogram size S
@@ -8,7 +8,7 @@ File format (all values unsigned 32-bit ints):
           row-major, cell index = cy * S + cx (row 0 = bottom of the view)
 
 Usage:
-  python3 hist_gif.py [frames.bin] [out.gif]
+  python3 tools/hist_gif.py [frames.bin] [out.gif]
 """
 import sys
 import numpy as np

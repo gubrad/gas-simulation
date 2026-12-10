@@ -3,7 +3,7 @@
 
 #define G        1.0
 #define REP      2.5e-5
-#define DT       1e-3
+#define DT       2.5e-4
 #define MIN_DIST 1e-5
 #define VIEW_HI  1.5
 #define VIEW_LO  -0.5
